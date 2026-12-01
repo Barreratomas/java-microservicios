@@ -10,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Data;
 
 @Data
@@ -39,4 +40,6 @@ public class User {
     @Column(name = "role", nullable = false)
     private Role role;
 
+    @Transient
+    private String token;
 }

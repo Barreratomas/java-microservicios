@@ -9,10 +9,8 @@ public class SecurityUtils {
     private SecurityUtils() {
     }
 
-    public static SimpleGrantedAuthority converToAuthority(String role){
-        
+    public static SimpleGrantedAuthority convertToAuthority(String role) {
         String formattedRole = role.startsWith(ROLE_PREFIX) ? role : ROLE_PREFIX + role;
-          
         return new SimpleGrantedAuthority(formattedRole);
     }
 
