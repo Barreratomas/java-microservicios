@@ -10,6 +10,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
+import com.vaxi.spring_boot_microservice_3_api_gateway.model.User;
+import com.vaxi.spring_boot_microservice_3_api_gateway.utils.SecurityUtils;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -38,6 +41,24 @@ public class JwtProviderImpl implements JwtProvider {
 
         return Jwts.builder()
                 .subject(authentication.getName())
+                .claim("role", role)
+                .issuedAt(now)
+                .expiration(expirationDate)
+                .signWith(key)
+                .compact();
+    }
+
+
+    @Override
+    public String generateToken(User user) {
+        String role = user.getRole() != null
+                ? SecurityUtils.ROLE_PREFIX + user.getRole().name()
+                : "";
+        Date now = new Date();
+        Date expirationDate = new Date(now.getTime() + expiration);
+
+        return Jwts.builder()
+                .subject(user.getUsername())
                 .claim("role", role)
                 .issuedAt(now)
                 .expiration(expirationDate)

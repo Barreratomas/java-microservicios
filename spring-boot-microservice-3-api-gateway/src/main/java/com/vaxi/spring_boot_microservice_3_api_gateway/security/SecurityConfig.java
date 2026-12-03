@@ -2,6 +2,7 @@ package com.vaxi.spring_boot_microservice_3_api_gateway.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -45,6 +46,10 @@ public class SecurityConfig {
                 .cors(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/authentication/sign-in", "/api/authentication/sign-up", "/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/gateway/inmuebles/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/gateway/inmuebles/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/gateway/inmuebles/**").hasRole("ADMIN")
+                        .requestMatchers("/api/user/change/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex

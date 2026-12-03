@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.vaxi.spring_boot_microservice_3_api_gateway.model.Role;
 import com.vaxi.spring_boot_microservice_3_api_gateway.model.User;
 import com.vaxi.spring_boot_microservice_3_api_gateway.repository.UserRepository;
+import com.vaxi.spring_boot_microservice_3_api_gateway.security.jwt.JwtProvider;
 
 import jakarta.transaction.Transactional;
 
@@ -17,10 +18,13 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtProvider jwtProvider;
 
-    public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+
+    public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtProvider jwtProvider) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtProvider = jwtProvider;
     }
 
     @Override
@@ -28,7 +32,12 @@ public class UserServiceImpl implements UserService {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setRole(Role.USER);
         user.setFechaCreacion(LocalDateTime.now());
-        return userRepository.save(user);
+        User userCreated = userRepository.save(user);
+
+        String jwt = jwtProvider.generateToken(userCreated);
+        userCreated.setToken(jwt);
+
+        return userCreated;
     }
 
     @Override
